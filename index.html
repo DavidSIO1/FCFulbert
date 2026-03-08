@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FC Fulbert Chartres</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #c0392b;
+      --dark:   #0d0d0d;
+      --card:   #161616;
+      --border: #2a2a2a;
+      --muted:  #888;
+      --light:  #f0f0f0;
+      --accent: #e74c3c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--dark);
+      color: var(--light);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+      background: rgba(13,13,13,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: .1em;
+      color: var(--light);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .9rem; font-weight: 500; letter-spacing: .05em;
+      text-transform: uppercase; transition: color .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--light); }
+    .nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .nav-burger span { display: block; width: 24px; height: 2px; background: var(--light); transition: .3s; }
+
+    @media(max-width:768px){
+      .nav-links { display: none; position: fixed; top: 64px; left: 0; right: 0;
+        flex-direction: column; background: var(--dark);
+        border-bottom: 1px solid var(--border); padding: 1.5rem 2rem; gap: 1.2rem; }
+      .nav-links.open { display: flex; }
+      .nav-burger { display: flex; }
+    }
+
+    /* ── SECTIONS ── */
+    .page { display: none; padding-top: 64px; min-height: 100vh; }
+    .page.active { display: block; }
+
+    /* ── HERO ── */
+    .hero {
+      height: calc(100vh - 64px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 60%, #1a0505 0%, var(--dark) 70%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 59px,
+        rgba(255,255,255,.03) 60px
+      ), repeating-linear-gradient(
+        90deg, transparent, transparent 59px,
+        rgba(255,255,255,.03) 60px
+      );
+    }
+    .hero-badge {
+      font-size: .75rem; font-weight: 600; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--red);
+      border: 1px solid var(--red); padding: .3rem .9rem;
+      border-radius: 2rem; margin-bottom: 1.5rem;
+      animation: fadeUp .6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      line-height: .95; letter-spacing: .04em;
+      animation: fadeUp .6s .1s ease both;
+    }
+    .hero h1 em { color: var(--red); font-style: normal; }
+    .hero p {
+      margin-top: 1.2rem; color: var(--muted);
+      font-size: 1.1rem; max-width: 480px;
+      animation: fadeUp .6s .2s ease both;
+    }
+    .hero-ctas {
+      margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp .6s .3s ease both;
+    }
+    .btn {
+      padding: .7rem 1.8rem; border-radius: .25rem;
+      font-weight: 600; font-size: .9rem; cursor: pointer;
+      border: none; transition: transform .15s, box-shadow .15s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-outline { background: transparent; color: var(--light); border: 1px solid var(--border); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex; justify-content: center; gap: 0;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .stat-item {
+      flex: 1; max-width: 200px; padding: 1.5rem 1rem;
+      text-align: center; border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem; color: var(--red); line-height: 1;
+    }
+    .stat-lbl { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-top: .3rem; }
+
+    /* ── SECTIONS COMMUNES ── */
+    .section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-header { margin-bottom: 3rem; }
+    .section-tag {
+      font-size: .72rem; font-weight: 600; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--red); margin-bottom: .5rem;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: .04em; line-height: 1;
+    }
+
+    /* ── CARDS ACTUALITÉS ── */
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+    .news-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: .5rem; overflow: hidden; cursor: pointer;
+      transition: border-color .2s, transform .2s;
+    }
+    .news-card:hover { border-color: var(--red); transform: translateY(-4px); }
+    .news-img {
+      height: 180px; background: linear-gradient(135deg, #1a0505, #2d0808);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+    }
+    .news-body { padding: 1.2rem; }
+    .news-meta { font-size: .72rem; color: var(--muted); margin-bottom: .5rem; text-transform: uppercase; letter-spacing: .08em; }
+    .news-title { font-weight: 600; font-size: 1rem; line-height: 1.4; margin-bottom: .6rem; }
+    .news-excerpt { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+    .news-cat {
+      display: inline-block; margin-top: .8rem;
+      font-size: .7rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; background: rgba(192,57,43,.15);
+      color: var(--red); padding: .2rem .7rem; border-radius: 2rem;
+    }
+
+    /* ── MATCHS ── */
+    .match-list { display: flex; flex-direction: column; gap: .8rem; }
+    .match-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: .5rem; padding: 1rem 1.5rem;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+    }
+    .match-team { font-weight: 600; font-size: .95rem; }
+    .match-team.home { text-align: right; }
+    .match-team.away { text-align: left; }
+    .match-score {
+      text-align: center; min-width: 90px;
+    }
+    .score-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem; letter-spacing: .05em;
+    }
+    .score-date { font-size: .72rem; color: var(--muted); display: block; }
+    .score-comp { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .badge-win { color: #2ecc71; }
+    .badge-lose { color: var(--red); }
+    .badge-draw { color: #f39c12; }
+    .badge-upcoming { color: var(--muted); font-size: .75rem; }
+    .match-filter { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: .4rem 1rem; border-radius: 2rem; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: .8rem;
+      cursor: pointer; transition: .2s; font-family: 'Outfit', sans-serif;
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* ── JOUEURS ── */
+    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+    .player-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: .5rem; padding: 1.5rem 1rem; text-align: center;
+      transition: border-color .2s, transform .2s; cursor: default;
+    }
+    .player-card:hover { border-color: var(--red); transform: translateY(-3px); }
+    .player-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--red), #7d1a13);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem; font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem; color: #fff;
+    }
+    .player-num {
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem;
+      color: var(--red); margin-bottom: .2rem;
+    }
+    .player-name { font-weight: 600; font-size: .95rem; }
+    .player-pos {
+      font-size: .72rem; color: var(--muted); text-transform: uppercase;
+      letter-spacing: .1em; margin-top: .3rem;
+    }
+    .player-stats { display: flex; justify-content: center; gap: 1.2rem; margin-top: .8rem; border-top: 1px solid var(--border); padding-top: .8rem; }
+    .ps { text-align: center; }
+    .ps-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--light); }
+    .ps-lbl { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .pos-filter { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+    /* ── CONTACT ── */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+    @media(max-width:768px){ .contact-grid { grid-template-columns: 1fr; } }
+    .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+    .contact-item { display: flex; gap: 1rem; align-items: flex-start; }
+    .contact-icon {
+      width: 40px; height: 40px; border-radius: .4rem;
+      background: rgba(192,57,43,.15); border: 1px solid rgba(192,57,43,.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .contact-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+    .contact-val { font-weight: 500; margin-top: .2rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .4rem; text-transform: uppercase; letter-spacing: .08em; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      border-radius: .35rem; padding: .7rem 1rem; color: var(--light);
+      font-family: 'Outfit', sans-serif; font-size: .95rem;
+      transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--red); }
+    .form-group textarea { resize: vertical; min-height: 120px; }
+    .form-success {
+      display: none; background: rgba(46,204,113,.1); border: 1px solid rgba(46,204,113,.3);
+      border-radius: .4rem; padding: 1rem; color: #2ecc71; text-align: center;
+      margin-top: 1rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 2rem; text-align: center;
+      color: var(--muted); font-size: .82rem;
+    }
+    footer strong { color: var(--red); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('accueil')">FC <span>Fulbert</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" onclick="showPage('accueil')" data-page="accueil">Accueil</a></li>
+    <li><a href="#" onclick="showPage('actualites')" data-page="actualites">Actualités</a></li>
+    <li><a href="#" onclick="showPage('matchs')" data-page="matchs">Matchs</a></li>
+    <li><a href="#" onclick="showPage('joueurs')" data-page="joueurs">Joueurs</a></li>
+    <li><a href="#" onclick="showPage('contact')" data-page="contact">Contact</a></li>
+  </ul>
+  <div class="nav-burger" id="burger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════════════ ACCUEIL ══════════════════ -->
+<div class="page active" id="page-accueil">
+  <div class="hero">
+    <div class="hero-badge">⚽ Saison 2024 – 2025</div>
+    <h1>FC <em>Fulbert</em><br>Chartres</h1>
+    <p>Passion, engagement et esprit d'équipe depuis 1952. Rejoignez l'aventure rouge et noire.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="showPage('matchs')">Voir les matchs</button>
+      <button class="btn btn-outline" onclick="showPage('joueurs')">Notre effectif</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">12</div><div class="stat-lbl">Victoires</div></div>
+    <div class="stat-item"><div class="stat-num">3</div><div class="stat-lbl">Nuls</div></div>
+    <div class="stat-item"><div class="stat-num">4</div><div class="stat-lbl">Défaites</div></div>
+    <div class="stat-item"><div class="stat-num">38</div><div class="stat-lbl">Buts marqués</div></div>
+    <div class="stat-item"><div class="stat-num">1er</div><div class="stat-lbl">Classement</div></div>
+  </div>
+
+  <!-- Dernières actus sur accueil -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">Dernières nouvelles</div>
+      <div class="section-title">Actualités récentes</div>
+    </div>
+    <div class="news-grid" id="home-news"></div>
+    <div style="text-align:center;margin-top:2rem;">
+      <button class="btn btn-outline" onclick="showPage('actualites')">Toutes les actualités →</button>
+    </div>
+  </div>
+
+  <!-- Prochain match sur accueil -->
+  <div style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-tag">Prochain rendez-vous</div>
+        <div class="section-title">Match à venir</div>
+      </div>
+      <div id="next-match-home"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ACTUALITÉS ══════════════════ -->
+<div class="page" id="page-actualites">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">Club</div>
+      <div class="section-title">Toutes les actualités</div>
+    </div>
+    <div class="news-grid" id="all-news"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ MATCHS ══════════════════ -->
+<div class="page" id="page-matchs">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">Calendrier &amp; Résultats</div>
+      <div class="section-title">Matchs 2024 / 2025</div>
+    </div>
+    <div class="match-filter">
+      <button class="filter-btn active" onclick="filterMatches('all', this)">Tous</button>
+      <button class="filter-btn" onclick="filterMatches('termine', this)">Résultats</button>
+      <button class="filter-btn" onclick="filterMatches('a_venir', this)">À venir</button>
+    </div>
+    <div class="match-list" id="match-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ JOUEURS ══════════════════ -->
+<div class="page" id="page-joueurs">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">Effectif</div>
+      <div class="section-title">Nos joueurs</div>
+    </div>
+    <div class="pos-filter">
+      <button class="filter-btn active" onclick="filterPlayers('all', this)">Tous</button>
+      <button class="filter-btn" onclick="filterPlayers('Gardien', this)">Gardiens</button>
+      <button class="filter-btn" onclick="filterPlayers('Défenseur', this)">Défenseurs</button>
+      <button class="filter-btn" onclick="filterPlayers('Milieu', this)">Milieux</button>
+      <button class="filter-btn" onclick="filterPlayers('Attaquant', this)">Attaquants</button>
+    </div>
+    <div class="players-grid" id="players-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ CONTACT ══════════════════ -->
+<div class="page" id="page-contact">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag">Nous écrire</div>
+      <div class="section-title">Contact</div>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Adresse</div>
+            <div class="contact-val">Stade de la Madeleine<br>28000 Chartres</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Téléphone</div>
+            <div class="contact-val">02 37 XX XX XX</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-val">contact@fcfulbert-chartres.fr</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <div class="contact-label">Entraînements</div>
+            <div class="contact-val">Mardi & Jeudi : 19h – 21h<br>Samedi : match</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="form-group">
+          <label>Nom complet</label>
+          <input type="text" id="f-name" placeholder="Votre nom">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="f-email" placeholder="votre@email.fr">
+        </div>
+        <div class="form-group">
+          <label>Sujet</label>
+          <select id="f-subject">
+            <option>Renseignements généraux</option>
+            <option>Inscription / licences</option>
+            <option>Partenariat</option>
+            <option>Presse</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="f-message" placeholder="Votre message..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="submitForm()" style="width:100%">Envoyer le message</button>
+        <div class="form-success" id="form-success">✅ Message envoyé ! Nous vous répondrons sous 48h.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>FC Fulbert Chartres</strong> — Fondé en 1952 · Tous droits réservés &copy; 2025
+</footer>
+
+<script>
+/* ═══════════════ DATA ═══════════════ */
+const NEWS = [
+  { id:1, titre:"Victoire écrasante 4-1 contre Mainvilliers", date:"10 mars 2025", cat:"Résultats", emoji:"🏆",
+    extrait:"Une prestation collective remarquable avec un triplé de Leclerc a permis au FC Fulbert de s'imposer largement face à Mainvilliers lors de la 22e journée." },
+  { id:2, titre:"Recrutement hivernal : bienvenue à Khalid Mansouri", date:"15 fév. 2025", cat:"Transferts", emoji:"✍️",
+    extrait:"Le club est heureux d'annoncer la signature de Khalid Mansouri, milieu de terrain de 24 ans en provenance de Dreux FC pour renforcer l'entrejeu." },
+  { id:3, titre:"Tournoi U13 : nos jeunes brillent !", date:"2 fév. 2025", cat:"Formation", emoji:"⭐",
+    extrait:"L'équipe U13 du FC Fulbert a remporté le tournoi hivernal de Chartres, battant sept équipes de la région sur deux journées." },
+  { id:4, titre:"Journée portes ouvertes le 22 mars", date:"20 janv. 2025", cat:"Événement", emoji:"🎉",
+    extrait:"Le club organise sa journée portes ouvertes annuelle. Venez découvrir nos installations, rencontrer les joueurs et vous inscrire pour la saison prochaine." },
+  { id:5, titre:"Partenariat avec Chartres Métropole renouvelé", date:"5 janv. 2025", cat:"Club", emoji:"🤝",
+    extrait:"Le FC Fulbert Chartres et Chartres Métropole ont officialisé le renouvellement de leur partenariat pour trois saisons supplémentaires." },
+  { id:6, titre:"Bilan de la phase aller : premier du groupe !", date:"18 déc. 2024", cat:"Saison", emoji:"📊",
+    extrait:"Avec 10 victoires, 1 nul et 2 défaites sur la phase aller, le FC Fulbert termine premier de son groupe régional et aborde la phase retour avec confiance." },
+];
+
+const MATCHES = [
+  { dom:"FC Fulbert", ext:"AS Mainvilliers",  sd:4, se:1, date:"8 mars 2025",  comp:"DH Centre-Val de Loire", statut:"termine" },
+  { dom:"Vendôme FC",  ext:"FC Fulbert",       sd:0, se:2, date:"1 mars 2025",  comp:"DH Centre-Val de Loire", statut:"termine" },
+  { dom:"FC Fulbert", ext:"Châteaudun FC",    sd:3, se:0, date:"22 fév. 2025", comp:"DH Centre-Val de Loire", statut:"termine" },
+  { dom:"Nogent SF",  ext:"FC Fulbert",       sd:1, se:1, date:"15 fév. 2025", comp:"DH Centre-Val de Loire", statut:"termine" },
+  { dom:"FC Fulbert", ext:"Dreux FC",         sd:2, se:0, date:"8 fév. 2025",  comp:"Coupe de l'Eure-et-Loir", statut:"termine" },
+  { dom:"Lucé FC",    ext:"FC Fulbert",       sd:2, se:1, date:"1 fév. 2025",  comp:"DH Centre-Val de Loire", statut:"termine" },
+  { dom:"FC Fulbert", ext:"Bonneval ES",      sd:null, se:null, date:"15 mars 2025", comp:"DH Centre-Val de Loire", statut:"a_venir" },
+  { dom:"Châteauroux", ext:"FC Fulbert",      sd:null, se:null, date:"22 mars 2025", comp:"DH Centre-Val de Loire", statut:"a_venir" },
+  { dom:"FC Fulbert", ext:"Vierzon FC",       sd:null, se:null, date:"29 mars 2025", comp:"DH Centre-Val de Loire", statut:"a_venir" },
+];
+
+const JOUEURS = [
+  { num:1,  prenom:"Mathieu",   nom:"Renard",    poste:"Gardien",    buts:0, matchs:18 },
+  { num:2,  prenom:"Théo",      nom:"Blanchard", poste:"Défenseur",  buts:1, matchs:20 },
+  { num:4,  prenom:"Kévin",     nom:"Leroy",     poste:"Défenseur",  buts:2, matchs:19 },
+  { num:5,  prenom:"Ahmed",     nom:"Diallo",    poste:"Défenseur",  buts:0, matchs:17 },
+  { num:6,  prenom:"Romain",    nom:"Petit",     poste:"Défenseur",  buts:3, matchs:20 },
+  { num:7,  prenom:"Lucas",     nom:"Marchand",  poste:"Milieu",     buts:5, matchs:21 },
+  { num:8,  prenom:"Karim",     nom:"Mansouri",  poste:"Milieu",     buts:4, matchs:18 },
+  { num:10, prenom:"Antoine",   nom:"Leclerc",   poste:"Milieu",     buts:9, matchs:21 },
+  { num:11, prenom:"Hugo",      nom:"Martin",    poste:"Attaquant",  buts:12, matchs:20 },
+  { num:9,  prenom:"Baptiste",  nom:"Simon",     poste:"Attaquant",  buts:8, matchs:19 },
+  { num:17, prenom:"Julien",    nom:"Fontaine",  poste:"Attaquant",  buts:6, matchs:18 },
+  { num:14, prenom:"Maxime",    nom:"Girard",    poste:"Milieu",     buts:3, matchs:16 },
+  { num:3,  prenom:"Nicolas",   nom:"Dupont",    poste:"Défenseur",  buts:1, matchs:15 },
+  { num:16, prenom:"Clément",   nom:"Vidal",     poste:"Gardien",    buts:0, matchs:3  },
+];
+
+/* ═══════════════ RENDER ═══════════════ */
+
+function renderNews(container, items) {
+  container.innerHTML = items.map(n => `
+    <div class="news-card">
+      <div class="news-img">${n.emoji}</div>
+      <div class="news-body">
+        <div class="news-meta">${n.date}</div>
+        <div class="news-title">${n.titre}</div>
+        <div class="news-excerpt">${n.extrait}</div>
+        <span class="news-cat">${n.cat}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderMatches(filter) {
+  const list = document.getElementById('match-list');
+  const data = filter === 'all' ? MATCHES : MATCHES.filter(m => m.statut === filter);
+  list.innerHTML = data.map(m => {
+    let scoreHtml;
+    if (m.statut === 'a_venir') {
+      scoreHtml = `<span class="badge-upcoming">À venir<br></span><span class="score-date">${m.date}</span>`;
+    } else {
+      const fcWin  = m.dom.includes('Fulbert') ? m.sd > m.se : m.se > m.sd;
+      const fcLose = m.dom.includes('Fulbert') ? m.sd < m.se : m.se < m.sd;
+      const cls = fcWin ? 'badge-win' : fcLose ? 'badge-lose' : 'badge-draw';
+      scoreHtml = `<span class="score-num ${cls}">${m.sd} – ${m.se}</span><br><span class="score-date">${m.date}</span>`;
+    }
+    return `
+      <div class="match-card">
+        <div class="match-team home">${m.dom}</div>
+        <div class="match-score">
+          ${scoreHtml}
+          <div class="score-comp">${m.comp}</div>
+        </div>
+        <div class="match-team away">${m.ext}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderPlayers(filter) {
+  const grid = document.getElementById('players-grid');
+  const data = filter === 'all' ? JOUEURS : JOUEURS.filter(j => j.poste === filter);
+  data.sort((a,b) => a.num - b.num);
+  grid.innerHTML = data.map(j => `
+    <div class="player-card">
+      <div class="player-avatar">${j.prenom[0]}${j.nom[0]}</div>
+      <div class="player-num">#${j.num}</div>
+      <div class="player-name">${j.prenom} ${j.nom}</div>
+      <div class="player-pos">${j.poste}</div>
+      <div class="player-stats">
+        <div class="ps"><div class="ps-val">${j.matchs}</div><div class="ps-lbl">Matchs</div></div>
+        <div class="ps"><div class="ps-val">${j.buts}</div><div class="ps-lbl">Buts</div></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderNextMatch() {
+  const next = MATCHES.find(m => m.statut === 'a_venir');
+  if (!next) return;
+  document.getElementById('next-match-home').innerHTML = `
+    <div class="match-card" style="max-width:600px;margin:0 auto;">
+      <div class="match-team home">${next.dom}</div>
+      <div class="match-score">
+        <span class="badge-upcoming">À venir</span><br>
+        <span class="score-date">${next.date}</span>
+        <div class="score-comp">${next.comp}</div>
+      </div>
+      <div class="match-team away">${next.ext}</div>
+    </div>`;
+}
+
+/* ═══════════════ NAV ═══════════════ */
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === id);
+  });
+  document.getElementById('navLinks').classList.remove('open');
+  window.scrollTo(0, 0);
+  return false;
+}
+
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+function filterMatches(val, btn) {
+  document.querySelectorAll('.match-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMatches(val);
+}
+
+function filterPlayers(val, btn) {
+  document.querySelectorAll('.pos-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPlayers(val);
+}
+
+function submitForm() {
+  const name = document.getElementById('f-name').value;
+  const email = document.getElementById('f-email').value;
+  const msg = document.getElementById('f-message').value;
+  if (!name || !email || !msg) { alert('Merci de remplir tous les champs.'); return; }
+  document.getElementById('form-success').style.display = 'block';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-email').value = '';
+  document.getElementById('f-message').value = '';
+}
+
+/* ═══════════════ INIT ═══════════════ */
+renderNews(document.getElementById('home-news'), NEWS.slice(0, 3));
+renderNews(document.getElementById('all-news'), NEWS);
+renderMatches('all');
+renderPlayers('all');
+renderNextMatch();
+</script>
+</body>
+</html>
